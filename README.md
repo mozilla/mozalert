@@ -1,4 +1,4 @@
-# telemetry-alerts
+# mozalert
 
 This repository contains the Mozilla telemetry alerting system. The detection system is found in [MozDetect](https://github.com/mozilla/mozdetect).
 
