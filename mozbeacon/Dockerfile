@@ -52,7 +52,20 @@ RUN chmod +x /usr/local/bin/*.sh
 ENTRYPOINT ["docker-entrypoint.sh"]
 
 
+# Local image: adds pytest and ruff, stays root so a bind-mounted source tree is
+# writable. docker-compose builds this target.
+FROM runtime-base AS dev
+
+COPY --from=deps-dev /opt/venv /opt/venv
+COPY mozbeacon/ /app/
+
+EXPOSE 8000
+CMD ["entrypoint-api.sh"]
+
+
 # Deployed image: API service, worker Job and migration Job all run from this.
+# Kept as the last stage so that a build with no --target, which is what the
+# build-and-push workflow runs, produces this image and not the dev one.
 FROM runtime-base AS runtime
 
 COPY --from=deps /opt/venv /opt/venv
@@ -60,17 +73,6 @@ COPY mozbeacon/ /app/
 
 RUN useradd --create-home --uid 10001 mozbeacon && chown -R mozbeacon:mozbeacon /app
 USER mozbeacon
-
-EXPOSE 8000
-CMD ["entrypoint-api.sh"]
-
-
-# Local image: adds pytest and ruff, stays root so a bind-mounted source tree is
-# writable. docker-compose builds this target.
-FROM runtime-base AS dev
-
-COPY --from=deps-dev /opt/venv /opt/venv
-COPY mozbeacon/ /app/
 
 EXPOSE 8000
 CMD ["entrypoint-api.sh"]

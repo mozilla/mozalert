@@ -1,0 +1,26 @@
+name: Build and push
+
+on:
+  push:
+    branches: [main]
+    tags:
+      # A glob, not a regex. Matches the semver tags that Argo Image Updater promotes
+      # to stage and prod, e.g. 1.2.3.
+      - "[0-9]+.[0-9]+.[0-9]+"
+
+jobs:
+  build-and-push:
+    permissions:
+      contents: read
+      id-token: write
+    uses: mozilla/deploy-actions/.github/workflows/build-and-push.yml@11ebcff80de7f34b74d827d1a43d983f69498fed # v6.11.0
+    with:
+      image_name: mozbeacon
+      gar_name: mozalert-prod
+      project_id: moz-fx-mozalert-prod
+      # The build context stays the repository root, so that deploy/ is reachable.
+      dockerfile_path: mozbeacon/Dockerfile
+      # The tenant only lets jobs in the `build` environment push images.
+      environment: build
+      # dev deploys whatever `latest` points at, so only main moves it.
+      should_tag_latest: ${{ github.ref_type == 'branch' }}
