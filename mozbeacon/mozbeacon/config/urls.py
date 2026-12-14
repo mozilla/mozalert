@@ -8,5 +8,8 @@ def health(_request):
 
 urlpatterns = [
     path("health/", health, name="health"),
+    # The paths MozCloud's readiness probe and load balancer check.
+    path("__lbheartbeat__", health),
+    path("__heartbeat__", health),
     # Phase 6: path("api/", include("mozbeacon.api.urls")),
 ]
